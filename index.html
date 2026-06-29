@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    background: #f5f7fb;
+  }
+
+  h1 {
+    margin-bottom: 12px;
+  }
+
+  .status {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 8px;
+    width: 324px;
+    margin-bottom: 12px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #fff;
+    border: 2px solid #7b8cff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .cell:hover {
+    background-color: #eef2ff;
+  }
+
+  button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4f46e5;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  button:hover {
+    background-color: #4338ca;
+  }
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div class="status" id="status">Giliran: X</div>
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+  <button id="resetBtn" type="button">Reset</button>
+
+  <script>
+    const board = document.getElementById('board');
+    const status = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+    const cells = Array.from(document.querySelectorAll('.cell'));
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    let currentPlayer = 'X';
+    let gameActive = true;
+
+    function resetGame() {
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.style.backgroundColor = '#fff';
+      });
+      currentPlayer = 'X';
+      gameActive = true;
+      status.textContent = 'Giliran: X';
+    }
+
+    function updateStatus(message) {
+      status.textContent = message;
+    }
+
+    function checkForWin() {
+      for (const combo of winningCombinations) {
+        const [a, b, c] = combo;
+        if (
+          cells[a].textContent &&
+          cells[a].textContent === cells[b].textContent &&
+          cells[a].textContent === cells[c].textContent
+        ) {
+          gameActive = false;
+          updateStatus(`${cells[a].textContent} menang!`);
+          return true;
+        }
+      }
+
+      if (cells.every(cell => cell.textContent !== '')) {
+        gameActive = false;
+        updateStatus('Seri!');
+        return true;
+      }
+
+      return false;
+    }
+
+    function handleCellClick(event) {
+      const clickedCell = event.target.closest('.cell');
+      if (!clickedCell || !gameActive) {
+        return;
+      }
+
+      const index = Number(clickedCell.getAttribute('data-index'));
+      if (cells[index].textContent !== '') {
+        return;
+      }
+
+      cells[index].textContent = currentPlayer;
+      if (checkForWin()) {
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      updateStatus(`Giliran: ${currentPlayer}`);
+    }
+
+    board.addEventListener('click', handleCellClick);
+    resetBtn.addEventListener('click', resetGame);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'r' || event.key === 'R') {
+        resetGame();
+      }
+    });
+  </script>
+</body>
+</html>
